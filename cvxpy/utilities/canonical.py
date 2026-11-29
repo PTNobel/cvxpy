@@ -81,7 +81,11 @@ class Canonical(metaclass=abc.ABCMeta):
                 new_args.append(arg_list)
             else:
                 new_args.append(arg.tree_copy(id_objects))
-        return self.copy(args=new_args, id_objects=id_objects)
+        result = self.copy(args=new_args, id_objects=id_objects)
+        if result is not self and (id_objects is None or id(self) not in id_objects):
+            if (label := getattr(self, 'label', None)) is not None:
+                result.set_label(label)
+        return result
 
     def copy(self, args=None, id_objects=None):
         """Returns a shallow copy of the object.
